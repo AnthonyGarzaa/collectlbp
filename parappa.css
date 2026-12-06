@@ -1261,10 +1261,6 @@ body.theme-lammy .lang-menu-btn:hover {
   border-right-color: #FF8C1A;
 }
 
-body.theme-lammy .lang-menu-btn:has(+ .lang-menu-btn:hover) {
-  border-right-color: #FF8C1A;
-}
-
 /* Outline 3 — innermost outline wrapping the words */
 body.theme-lammy .lang-menu-btn > .lang-menu-label {
   display: inline-block;
@@ -2275,16 +2271,304 @@ body.theme-lammy .nav-item > button:not(.nav-ujlnow):not(.nav-milkcan).active {
     -0.72px -0.72px 0 rgba(0, 0, 0, 0.55) !important;
 }
 
+/* ── Lammy mode: hovering a nav tab (or its open dropdown) ──
+   Applies to the brown tabs and, via the .nav-bar-prefixed selectors (one
+   class more specific, to beat those tabs' own !important colours), to the
+   UM JAMMER LAMMY NOW! and MILKCAN tabs. The header's EN / JP language
+   buttons and the PARAPPA MODE button get the same treatment when hovered
+   themselves (their label span plays the part of the tab's text span).
+   The tab turns peach with cream (#F8FCD8, the curl artwork's main colour)
+   text, a single cream frame, a curl1.png flourish resting on the frame at
+   each corner, and a curl2.png flourish standing inside each side edge. */
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan),
+body.theme-lammy .lang-menu-btn:hover,
+body.theme-lammy .theme-btn:hover,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan {
+  background: #FDC4A6 !important;
+  filter: none; /* no site-wide button:hover brightening — show the peach as-is */
+  color: #F8FCD8 !important;
+  /* plain text — no embossed shadow or outline */
+  text-shadow: none !important;
+  -webkit-text-stroke: 0;
+  /* the bevelled outer border disappears (kept transparent so the tab doesn't resize) */
+  border-color: transparent !important;
+  box-shadow: none !important;
+  /* Hard guarantee that nothing shows outside the tab. The quadrant boxes
+     below reach 2px past the padding edge to meet the tab's outer edge, but
+     the site is scaled with CSS zoom, which snaps this 2px border down to a
+     whole device pixel (e.g. 1.25px) — so they would poke out by a fraction of
+     a pixel. clip-path's reference is the real border box, whatever the border
+     snapped to. */
+  clip-path: inset(0);
+  /* --fi: how far the cream frame's outer edge sits inside the quadrant boxes
+     (which start 2px outside the padding edge). Every frame line and curl
+     below is placed from it, so the curls follow the frame: corner curls
+     always rest on the line, side flourishes keep their distance from it. */
+  --fi: 7px;
+}
+
+/* UM JAMMER LAMMY NOW!: its words are separate styled spans (black UM JAMMER,
+   outlined LAMMY, 3D NOW!), so they need the plain cream text applied
+   directly. */
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow * {
+  color: #F8FCD8 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+/* NOW!'s blue starburst and soft pink glow are hidden while hovered; the word
+   is plain cream like the rest */
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow .nav-now::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow .nav-now::after {
+  display: none;
+}
+
+/* the oval around LAMMY stays as an outline only: a cream ring, no fill, no
+   shadow, with the word in the same cream as the rest of the tab */
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow .nav-lammy::before {
+  background: transparent;
+  border-color: #F8FCD8;
+  box-shadow: none;
+}
+
+/* These two tabs are not positioned in their normal state, so without this
+   the quadrant boxes would be placed against the wider .nav-item instead of
+   the button: the frame came out larger than on the brown tabs and the curls
+   sat partly outside the tab. */
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan {
+  position: relative;
+  --fi: 8px; /* frame 1px smaller per side than on the brown tabs */
+}
+
+/* The JP button normally has no left border (it shares the EN button's
+   edge). Give it a transparent one while hovered so its frame and curls sit
+   symmetrically; buttons are border-box sized, so nothing shifts. */
+body.theme-lammy .lang-menu-btns .lang-menu-btn + .lang-menu-btn:hover {
+  border-left: 2px solid transparent !important;
+}
+
+/* lift the hovered tab above its neighbours */
+body.theme-lammy .nav-item:hover {
+  z-index: 5;
+}
+
+/* The label's own bevelled frame disappears, and the label goes position:
+   static so its two pseudo-elements are placed against the BUTTON, like the
+   button's own two. */
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en,
+body.theme-lammy .lang-menu-btn:hover > .lang-menu-label,
+body.theme-lammy .theme-btn:hover > .theme-btn-label,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.en,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.en,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.ja,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.ja {
+  position: static;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* THE FOUR QUADRANT BOXES
+   The frame and curls are drawn by four identical boxes, each covering the
+   whole tab (out to 2px past the padding edge) and each painting only its
+   own top-right quarter:
+     - a curl1.png corner curl, 7px tall, in the strip between the tab's outer
+       edge and the frame, its outer end 2px past the frame's corner (5px from
+       the box edge), toward the tab's side
+     - the right half of the frame's top line (2.5px) directly beneath it
+     - the upper half of the frame's right side line (3px)
+   The other three are the same box flipped: button::after is the top-right
+   quarter as-is, button::before is flipped sideways (top-left), the label's
+   ::after is flipped upside down (bottom-right) and its ::before both ways
+   (bottom-left). Because a curl and the line it rests on are layers of the
+   SAME box, measured from the same edge (curl 0-7px, line from 7px), they
+   round to the same device pixel at any zoom: on every tab the curl touches
+   the line exactly — never a gap, never an overlap. The frame halves overrun
+   the midlines by 2px so the quarters always join.
+   The frame's outer edge is 7px inside the box (5px inside the padding edge). */
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .lang-menu-btn:hover::before,
+body.theme-lammy .theme-btn:hover::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan::before,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after,
+body.theme-lammy .lang-menu-btn:hover::after,
+body.theme-lammy .theme-btn:hover::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan::after,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .lang-menu-btn:hover > .lang-menu-label::before,
+body.theme-lammy .theme-btn:hover > .theme-btn-label::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.en::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.en::before,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.ja::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.ja::before,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .lang-menu-btn:hover > .lang-menu-label::after,
+body.theme-lammy .theme-btn:hover > .theme-btn-label::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.en::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.en::after,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.ja::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.ja::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  bottom: -2px;
+  left: -2px;
+  width: auto;
+  height: auto;
+  border: none !important;
+  box-shadow: none !important;
+  /* curl width: 34px, but never past the tab's midline, so a pair of curls
+     can't collide on a short tab */
+  /* layer order matters: the frame lines are listed first, so they paint ON
+     TOP of the curl artwork. A scaled image's edge can smear a fraction of a
+     pixel past its box; with the line above it, no curl pixel can ever show
+     on the frame. */
+  background:
+    linear-gradient(#F8FCD8, #F8FCD8) right var(--fi) top var(--fi) / calc(50% - var(--fi) + 2px) 2.5px no-repeat,
+    linear-gradient(#F8FCD8, #F8FCD8) right var(--fi) top var(--fi) / 3px calc(50% - var(--fi) + 2px) no-repeat,
+    url('LammyStuff/curl1.png') right calc(var(--fi) - 2px) top calc(var(--fi) - 7px) / min(34px, calc(50% - var(--fi) + 2px)) 7px no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The two button boxes also carry curl2.png, the tall flourish just inside
+   each side edge, centred vertically at 88% of the tab's height. Only the
+   middle 12 of its 20 columns are drawn on; at 10.83px wide the drawn part is
+   6.5px, running from the tab's outer edge (the blank margin is pushed
+   1.625px past it and clipped) to 0.5px short of the frame. */
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .lang-menu-btn:hover::before,
+body.theme-lammy .theme-btn:hover::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan::before,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after,
+body.theme-lammy .lang-menu-btn:hover::after,
+body.theme-lammy .theme-btn:hover::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan::after {
+  /* here the side line runs the frame's full height, so it also covers the
+     lower half of curl2's inner edge */
+  background:
+    linear-gradient(#F8FCD8, #F8FCD8) right var(--fi) top var(--fi) / calc(50% - var(--fi) + 2px) 2.5px no-repeat,
+    linear-gradient(#F8FCD8, #F8FCD8) right var(--fi) top var(--fi) / 3px calc(100% - 2 * var(--fi)) no-repeat,
+    url('LammyStuff/curl1.png') right calc(var(--fi) - 2px) top calc(var(--fi) - 7px) / min(34px, calc(50% - var(--fi) + 2px)) 7px no-repeat,
+    url('LammyStuff/curl2.png') right calc(var(--fi) - 8.625px) center / 10.83px 88% no-repeat;
+}
+
+/* CHARACTERS (3rd tab), MERCHANDISE (4th), PHOTO GALLERY (5th), SPECIAL ITEMS (6th), ORIGINAL
+   WEBSITES (7th), UM JAMMER LAMMY NOW! (10th), COLLECTIONS (12th) and CAFE
+   RODNEY (13th) are long, so each
+   quarter carries a second curl1 beside the first (2px apart): two curls at
+   each end of the top line and two at each end of the bottom line.
+   The second (inner) curls have swapped sides: each quarter box paints its
+   inner curl at its own LEFT end (41px in), so an inner curl faces the
+   opposite way from the corner curl next to it. Each box therefore draws the
+   whole top line (not half), keeping the line painted above its own curls.
+   An inner curl narrows rather than cross the tab's midline, so the two
+   inner curls never collide on the shorter of these tabs. */
+body.theme-lammy .nav-item:nth-child(3):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .nav-item:nth-child(3):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-item:nth-child(3):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .nav-item:nth-child(3):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after,
+body.theme-lammy .nav-item:nth-child(4):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .nav-item:nth-child(4):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-item:nth-child(4):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .nav-item:nth-child(4):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after,
+body.theme-lammy .nav-item:nth-child(6):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .nav-item:nth-child(6):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-item:nth-child(6):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .nav-item:nth-child(6):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after,
+body.theme-lammy .nav-item:nth-child(5):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .nav-item:nth-child(5):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-item:nth-child(5):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .nav-item:nth-child(5):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after,
+body.theme-lammy .nav-item:nth-child(7):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .nav-item:nth-child(7):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-item:nth-child(7):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .nav-item:nth-child(7):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after,
+body.theme-lammy .nav-bar .nav-item:nth-child(10):hover > button.nav-ujlnow > span.en::before,
+body.theme-lammy .nav-bar .nav-item:nth-child(10):hover > button.nav-ujlnow > span.ja::before,
+body.theme-lammy .nav-bar .nav-item:nth-child(10):hover > button.nav-ujlnow > span.en::after,
+body.theme-lammy .nav-bar .nav-item:nth-child(10):hover > button.nav-ujlnow > span.ja::after,
+body.theme-lammy .nav-item:nth-child(12):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .nav-item:nth-child(12):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-item:nth-child(12):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .nav-item:nth-child(12):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after,
+body.theme-lammy .nav-item:nth-child(13):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .nav-item:nth-child(13):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-item:nth-child(13):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .nav-item:nth-child(13):hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after {
+  background:
+    linear-gradient(#F8FCD8, #F8FCD8) right var(--fi) top var(--fi) / calc(100% - 2 * var(--fi)) 2.5px no-repeat,
+    linear-gradient(#F8FCD8, #F8FCD8) right var(--fi) top var(--fi) / 3px calc(50% - var(--fi) + 2px) no-repeat,
+    url('LammyStuff/curl1.png') right calc(var(--fi) - 2px) top calc(var(--fi) - 7px) / 34px 7px no-repeat,
+    url('LammyStuff/curl1.png') left calc(var(--fi) + 34px) top calc(var(--fi) - 7px) / min(34px, calc(50% - var(--fi) - 34px)) 7px no-repeat;
+}
+
+body.theme-lammy .nav-item:nth-child(3):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .nav-item:nth-child(3):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after,
+body.theme-lammy .nav-item:nth-child(4):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .nav-item:nth-child(4):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after,
+body.theme-lammy .nav-item:nth-child(6):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .nav-item:nth-child(6):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after,
+body.theme-lammy .nav-item:nth-child(5):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .nav-item:nth-child(5):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after,
+body.theme-lammy .nav-item:nth-child(7):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .nav-item:nth-child(7):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after,
+body.theme-lammy .nav-bar .nav-item:nth-child(10):hover > button.nav-ujlnow::before,
+body.theme-lammy .nav-bar .nav-item:nth-child(10):hover > button.nav-ujlnow::after,
+body.theme-lammy .nav-item:nth-child(12):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .nav-item:nth-child(12):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after,
+body.theme-lammy .nav-item:nth-child(13):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .nav-item:nth-child(13):hover > button:not(.nav-ujlnow):not(.nav-milkcan)::after {
+  background:
+    linear-gradient(#F8FCD8, #F8FCD8) right var(--fi) top var(--fi) / calc(100% - 2 * var(--fi)) 2.5px no-repeat,
+    linear-gradient(#F8FCD8, #F8FCD8) right var(--fi) top var(--fi) / 3px calc(100% - 2 * var(--fi)) no-repeat,
+    url('LammyStuff/curl1.png') right calc(var(--fi) - 2px) top calc(var(--fi) - 7px) / 34px 7px no-repeat,
+    url('LammyStuff/curl1.png') left calc(var(--fi) + 34px) top calc(var(--fi) - 7px) / min(34px, calc(50% - var(--fi) - 34px)) 7px no-repeat,
+    url('LammyStuff/curl2.png') right calc(var(--fi) - 8.625px) center / 10.83px 88% no-repeat;
+}
+
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan)::before,
+body.theme-lammy .lang-menu-btn:hover::before,
+body.theme-lammy .theme-btn:hover::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan::before {
+  transform: scaleX(-1);
+}
+
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::after,
+body.theme-lammy .lang-menu-btn:hover > .lang-menu-label::after,
+body.theme-lammy .theme-btn:hover > .theme-btn-label::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.en::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.en::after,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.ja::after,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.ja::after {
+  transform: scaleY(-1);
+}
+
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.en::before,
+body.theme-lammy .lang-menu-btn:hover > .lang-menu-label::before,
+body.theme-lammy .theme-btn:hover > .theme-btn-label::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.en::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.en::before,
+body.theme-lammy .nav-item:hover > button:not(.nav-ujlnow):not(.nav-milkcan) > span.ja::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-ujlnow > span.ja::before,
+body.theme-lammy .nav-bar .nav-item:hover > button.nav-milkcan > span.ja::before {
+  transform: scale(-1, -1);
+}
+
 body.theme-lammy .nav-item > button:not(.nav-ujlnow):not(.nav-milkcan) {
   padding: 8px 10px !important;
   font-size: 18px !important;
-}
-
-body.theme-lammy .nav-item > button:not(.nav-ujlnow):not(.nav-milkcan):hover {
-  border-top-color: #FF8C1A !important;
-  border-left-color: #FF8C1A !important;
-  border-bottom-color: #FF8C1A !important;
-  border-right-color: #FF8C1A !important;
 }
 
 body.theme-lammy .nav-item > button.nav-ujlnow:hover,
@@ -3353,7 +3637,7 @@ html body.theme-lammy .page-banner img {
 /* Cafe Rodney: entrance photo to the left of the opening paragraph. */
 .ujl-intro.welcome-lead .cafe-lead-photo {
   flex: 0 0 auto;
-  width: 440px;
+  width: 380px;
   max-width: 100%;
   height: auto;
   border-radius: 4px;
@@ -4018,7 +4302,7 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  width: 440px;
+  width: 380px;
 }
 
 .ujl-cabinet-img-grid img,
@@ -4639,22 +4923,68 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   }
 }
 
-/* Rodney's HoHoHo! 2000 — small archived photos, three to a row with any
+/* Rodney's HoHoHo! 2000 — the poster and announcement artwork sit in a
+   column to the right of the opening text, which wraps beside them. */
+#page-ev-hohoho2000 .hohoho-intro::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+
+#page-ev-hohoho2000 .hohoho-aside {
+  float: right;
+  width: 520px;   /* the poster, a little under double its first size */
+  max-width: 55%;
+  margin: 4px 0 12px 24px;
+  text-align: center;
+}
+
+#page-ev-hohoho2000 .hohoho-aside img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+
+#page-ev-hohoho2000 .hohoho-aside .ujl-caption {
+  margin: 4px 0 14px;
+}
+
+/* the announcement artwork keeps its original 300px width under the poster */
+#page-ev-hohoho2000 .hohoho-aside img[src*="hohoho_rodneyfun"] {
+  width: 300px;
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  #page-ev-hohoho2000 .hohoho-aside {
+    float: none;
+    width: auto;
+    max-width: 320px;
+    margin: 0 auto 12px;
+  }
+}
+
+/* Rodney's HoHoHo! 2000 and New Year Party 1998 — small archived photos, three to a row with any
    leftover photos centred on the last row. */
-#page-ev-hohoho2000 .ujl-gallery-grid:not(.lead-grid) {
+#page-ev-hohoho2000 .ujl-gallery-grid:not(.lead-grid),
+#page-ev-newyearparty1998 .ujl-gallery-grid:not(.lead-grid) {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
 }
 
-#page-ev-hohoho2000 .ujl-gallery-grid:not(.lead-grid) .ujl-gallery-item {
+#page-ev-hohoho2000 .ujl-gallery-grid:not(.lead-grid) .ujl-gallery-item,
+#page-ev-newyearparty1998 .ujl-gallery-grid:not(.lead-grid) .ujl-gallery-item {
   flex: 0 0 33.333%;
   max-width: 33.333%;
   box-sizing: border-box;
 }
 
 @media (max-width: 700px) {
-  #page-ev-hohoho2000 .ujl-gallery-grid:not(.lead-grid) .ujl-gallery-item {
+  #page-ev-hohoho2000 .ujl-gallery-grid:not(.lead-grid) .ujl-gallery-item,
+  #page-ev-newyearparty1998 .ujl-gallery-grid:not(.lead-grid) .ujl-gallery-item {
     flex-basis: 50%;
     max-width: 50%;
   }
@@ -4664,6 +4994,8 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
    carries width/height at double its native size; keep the aspect ratio
    when max-width shrinks them on narrow screens. */
 #page-ev-hohoho2000 .ujl-gallery-item img,
+#page-ev-tgs1999 .ujl-gallery-item img,
+#page-ev-newyearparty1998 .ujl-gallery-item img,
 #page-ev-seasidefuji2001 .ujl-gallery-item img {
   height: auto;
 }
@@ -5557,6 +5889,41 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
 .photo-folder.fan-3:hover img:nth-child(2) { transform: translate(0, -8px); }
 .photo-folder.fan-3:hover img:nth-child(3) { transform: rotate(3deg) translate(96px, -6px); }
 
+/* six-page folder: two more prints in the pile, wider spread on hover */
+.photo-folder.fan-6 img:nth-child(5) { transform: rotate(-7deg) translateX(-6px); z-index: 0; }
+.photo-folder.fan-6 img:nth-child(6) { transform: rotate(9deg) translateX(10px); z-index: 0; }
+.photo-folder.fan-6:hover img:nth-child(1) { transform: rotate(-4deg) translate(-210px, -10px); }
+.photo-folder.fan-6:hover img:nth-child(2) { transform: rotate(-3deg) translate(-126px, -5px); }
+.photo-folder.fan-6:hover img:nth-child(3) { transform: rotate(-1deg) translate(-42px, -2px); }
+.photo-folder.fan-6:hover img:nth-child(4) { transform: rotate(1deg) translate(42px, -2px); }
+.photo-folder.fan-6:hover img:nth-child(5) { transform: rotate(3deg) translate(126px, -5px); }
+.photo-folder.fan-6:hover img:nth-child(6) { transform: rotate(4deg) translate(210px, -10px); }
+
+/* Grid of labelled page folders, two per row; the hovered cell rises so its fan overlaps its neighbours */
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 18px;
+  padding: 0 18px;
+}
+.folder-cell {
+  position: relative;
+  z-index: 0;
+}
+.folder-cell:hover {
+  z-index: 5;
+}
+/* tighter six-page spread so it stays close to its own cell */
+.folder-grid .photo-folder.fan-6:hover img:nth-child(1) { transform: rotate(-4deg) translate(-150px, -10px); }
+.folder-grid .photo-folder.fan-6:hover img:nth-child(2) { transform: rotate(-3deg) translate(-90px, -5px); }
+.folder-grid .photo-folder.fan-6:hover img:nth-child(3) { transform: rotate(-1deg) translate(-30px, -2px); }
+.folder-grid .photo-folder.fan-6:hover img:nth-child(4) { transform: rotate(1deg) translate(30px, -2px); }
+.folder-grid .photo-folder.fan-6:hover img:nth-child(5) { transform: rotate(3deg) translate(90px, -5px); }
+.folder-grid .photo-folder.fan-6:hover img:nth-child(6) { transform: rotate(4deg) translate(150px, -10px); }
+@media (max-width: 600px) {
+  .folder-grid { grid-template-columns: 1fr; }
+}
+
 /* Folder of scanned pages with photos of the physical issue beside it.
    The folder's side margins leave room for the fan-4 hover spread. */
 .folder-row {
@@ -5891,8 +6258,73 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   color: #E65100;
 }
 
+/* ── Lammy mode: the search bar wears the nav tabs' design — chocolate-brown
+   fill, sunken dark-brown italic text, and the same three bevelled outline
+   frames (bar border, ::before, ::after). ── */
+body.theme-lammy .search-bar {
+  position: relative;
+  background: #E8D8A7; /* the UM JAMMER LAMMY NOW! tab's beige */
+  border: none;
+  border-top: 2px solid rgba(215, 215, 215, 0.25);
+  border-left: 2px solid rgba(215, 215, 215, 0.25);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.2);
+  border-right: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 0;
+  padding: 16px 26px;
+  box-shadow: 0 4px 9px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.15s;
+}
+
+body.theme-lammy .search-bar:hover,
+body.theme-lammy .search-bar:focus-within {
+  transform: none;
+  border-color: #FF8C1A;
+  box-shadow: 0 4px 9px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(0, 0, 0, 0.35);
+}
+
+/* outline 2 — middle frame */
+body.theme-lammy .search-bar::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-top: 2px solid rgba(215, 215, 215, 0.25);
+  border-left: 2px solid rgba(215, 215, 215, 0.25);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.2);
+  border-right: 2px solid rgba(0, 0, 0, 0.2);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+/* outline 3 — innermost frame, bevel reversed like the one around the nav words */
+body.theme-lammy .search-bar::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-top: 2px solid rgba(0, 0, 0, 0.2);
+  border-left: 2px solid rgba(0, 0, 0, 0.2);
+  border-bottom: 2px solid rgba(215, 215, 215, 0.25);
+  border-right: 2px solid rgba(215, 215, 215, 0.25);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55), inset 0 0 9px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
 body.theme-lammy .search-icon {
-  color: #7B1FA2;
+  color: #3D200E;
+}
+
+body.theme-lammy .search-input {
+  color: #3D200E;
+  font-style: italic;
+  -webkit-text-stroke: 0.4px rgba(215, 215, 215, 0.25);
+  paint-order: stroke fill;
+  text-shadow:
+    0.72px 0.72px 0 rgba(255, 220, 180, 0.45),
+    -0.72px -0.72px 0 rgba(0, 0, 0, 0.55);
+}
+
+body.theme-lammy .search-input::placeholder {
+  color: #3D200E;
+  opacity: 0.75;
 }
 
 .search-input {
@@ -6650,6 +7082,7 @@ body.theme-lammy .back-to-top:focus-visible {
 .page-pager {
   display: flex;
   justify-content: space-between;
+  align-items: center;  /* each button keeps its own height */
   gap: 12px;
   padding: 60px 16px 30px;  /* room for the "Previous" / "Next" lettering */
   clear: both;
@@ -7204,4 +7637,161 @@ body.theme-lammy .sub-dropdown a[href="merch-ptr-pjberri.html"]:hover {
 /* PaRappa keychains — photos at half the cell width, matching the UJL keychains page */
 #page-merch-ptr-keychains .ujl-gallery-item img {
   max-width: 50%;
+}
+
+/* Sealdass page — individual cards, four per row, each centred in its cell */
+.ujl-gallery-grid.sealdass-card-grid {
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+}
+.ujl-gallery-grid.sealdass-card-grid .ujl-gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+@media (max-width: 700px) {
+  .ujl-gallery-grid.sealdass-card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Sealdass page — refill box photos shown slightly smaller, centred in their cells */
+#page-merch-ptr-carddass .ujl-gallery-item img[src*="i-img1200x1200"] {
+  display: block;
+  max-width: 85%;
+  margin: 0 auto;
+}
+
+/* Promos page — prize-lot bundle photos shown slightly smaller, centred in their cells
+   (the letter scan with its translation button keeps its own layout) */
+.ujl-gallery-item:not(.doc-item) > img[src*="PaRappaTheRapperPrizeLotBundle"] {
+  display: block;
+  max-width: 85%;
+  margin: 0 auto;
+}
+
+/* Posters & Flyers — ♪La La La PlayStation pamphlet scans shown slightly smaller, centred in their cells */
+#page-sp-posters .ujl-gallery-item > img[src*="/PSflyers/"] {
+  display: block;
+  max-width: 85%;
+  margin: 0 auto;
+}
+
+/* Um Jammer Lammy misc — every section: three-across bordered grid (same look as the
+   Stationery page) instead of the older centred flex rows above. */
+#page-merch-ujl-misc .ujl-gallery-grid.condense-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+#page-merch-ujl-misc .ujl-gallery-grid.condense-grid .ujl-gallery-item {
+  padding: 6px;
+  border-left: 1px solid #eee;
+}
+
+#page-merch-ujl-misc .ujl-gallery-grid.condense-grid .ujl-gallery-item:nth-child(3n+1) {
+  border-left: none;
+}
+
+#page-merch-ujl-misc .ujl-gallery-grid.condense-grid .ujl-gallery-item img {
+  max-width: 85% !important;
+  width: 85%;
+}
+
+@media (max-width: 800px) {
+  #page-merch-ujl-misc .ujl-gallery-grid.condense-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #page-merch-ujl-misc .ujl-gallery-grid.condense-grid .ujl-gallery-item:nth-child(3n+1) {
+    border-left: 1px solid #eee;
+  }
+  #page-merch-ujl-misc .ujl-gallery-grid.condense-grid .ujl-gallery-item:nth-child(odd) {
+    border-left: none;
+  }
+}
+
+/* Um Jammer Lammy shirts — Cospa MilkCan T-shirt carded-packaging photo shown slightly smaller */
+#page-merch-ujl-shirts .ujl-gallery-item > img[src$="03010548822.avif"] {
+  max-width: 85%;
+}
+
+/* Um Jammer Lammy shirts — Cospa embroidered black tee: the three large photos shown slightly smaller */
+#page-merch-ujl-shirts .ujl-gallery-item > img[src*="CospaLammyEmbroideredBlackTee/m68620293189"] {
+  max-width: 85%;
+}
+
+/* Um Jammer Lammy shirts — Ma-san flower tee: the two small photos shown at double their native size */
+#page-merch-ujl-shirts .ujl-gallery-item > img[src$="MaSanFlowerGraphicTee/lammy4.jpg"] {
+  width: 424px;
+  height: auto;
+}
+#page-merch-ujl-shirts .ujl-gallery-item > img[src$="MaSanFlowerGraphicTee/lammy4-1.jpg"] {
+  width: 380px;
+  height: auto;
+}
+
+/* Posters & Flyers — PaRappa 2 flyer: translation button sits under the scan (same look as the
+   soundtrack booklet), and its viewer holds two paper sheets, one per side of the flyer. */
+#page-sp-posters .flyer-doc-item .doc-btn { position: static; transform: none; margin: 8px auto 0; width: auto; flex-direction: row; gap: 12px; }
+#page-sp-posters .flyer-doc-item .doc-btn-label { white-space: nowrap; }
+/* The flyer translation viewer: two white sheets (one per side) that follow the printed
+   layout — star headline, two text columns, art cropped straight from the scan. */
+.doc-viewer-inner.fly-viewer { max-width: min(900px, 96vw); }
+.fly-sheet { background: #fff; color: #000; font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; font-size: 14.5px; font-weight: bold; line-height: 1.5; padding: 30px 34px 28px; border: 1px solid #000; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65); text-align: left; }
+.fly-sheet + .fly-sheet { margin-top: 26px; }
+.fly-sheet p { margin: 0 0 0.9em; }
+.fly-part { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #666; margin-bottom: 14px; }
+.fly-headline { display: flex; justify-content: center; flex-wrap: nowrap; margin: 0 0 18px; font-size: clamp(14px, 3.1vw, 27px); }
+.fly-star { position: relative; flex: 0 0 auto; width: 2.05em; height: 2.05em; margin: 0 -0.12em; display: grid; place-items: center; }
+.fly-star::before, .fly-star::after { content: ''; position: absolute; inset: 0; background: #000; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.fly-star::after { display: none; }
+.fly-star.w::after { display: block; inset: 9%; background: #fff; }
+.fly-star b { position: relative; z-index: 1; font-size: 0.8em; line-height: 1; color: #fff; padding-top: 0.15em; }
+.fly-star.w b { color: #000; }
+.fly-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+.fly-cols-b { grid-template-columns: 1.25fr 1fr; margin-top: 10px; }
+.fly-crop { background-image: url('Parappa%20Site/Promo/ptr2flyer/open.png'); background-repeat: no-repeat; width: 100%; }
+.fly-shots { margin: 6px 0 16px; }
+.fly-comic { margin: 0 0 16px; }
+.fly-bottom { display: grid; grid-template-columns: 1.3fr 0.66fr 1.3fr; gap: 0 20px; align-items: start; }
+.fly-game { text-align: center; font-size: 13px; }
+.fly-game-title { font-size: 21px; font-weight: 900; line-height: 1.1; margin-bottom: 8px; }
+.fly-site { font-size: 14.5px; font-weight: 900; }
+.fly-h { font-size: 16px; font-weight: 900; margin: 0 0 6px; }
+.fly-h-ost { font-family: 'Arial Narrow', Arial, sans-serif; font-size: 19px; margin-top: 14px; }
+.fly-star-box p, .fly-cols-b p { font-size: 12.5px; font-weight: normal; line-height: 1.45; }
+.fly-figs { display: flex; align-items: flex-end; gap: 6%; width: 88%; margin-top: 6px; }
+.fly-figs-star { flex: 0 0 40%; width: 40%; clip-path: polygon(0 0, 82% 0, 82% 11%, 100% 11%, 100% 100%, 0 100%); }
+.fly-figs-trio { flex: 0 0 54%; width: 54%; margin-bottom: 4%; }
+.fly-mix { text-align: right; }
+.fly-mix-sub { font-family: 'Arial Narrow', Arial, sans-serif; font-size: 19px; font-weight: 900; line-height: 1.15; }
+.fly-mix-title { font-family: 'Arial Narrow', Arial, sans-serif; font-size: 34px; font-weight: 900; line-height: 1.05; }
+.fly-sheet p.fly-mix-jp { margin: 6px 0; font-size: 13px; }
+.fly-sheet p.fly-tracks { font-size: 12.5px; line-height: 1.5; }
+.fly-trk { white-space: normal; }
+.fly-trk b { font-weight: 900; }
+.fly-sheet img.fly-box { display: block; width: 100%; height: auto; border: 1px solid #000; filter: grayscale(1) contrast(1.1); transform: rotate(-10deg); transform-origin: 50% 40%; position: relative; z-index: 2; margin-top: -42px; pointer-events: none; }
+.fly-cd { pointer-events: none; float: left; width: 42%; height: auto; margin: 4px 16px 10px 0; border: 1px solid #000; filter: grayscale(1) contrast(1.1); transform: rotate(8deg); }
+.fly-credit { clear: both; text-align: right; font-size: 11.5px; font-weight: normal; margin-top: 10px; }
+@media (max-width: 700px) {
+  .fly-sheet { padding: 20px 16px; }
+  .fly-cols, .fly-cols-b, .fly-bottom { grid-template-columns: 1fr; }
+  .fly-game, .fly-mix { text-align: left; }
+  .fly-box { width: 45%; margin: 0 0 12px; }
+}
+/* PaRappa 2 flyer translation button: thumbnail shows the flyer itself (landscape), not the
+   default letter thumbnail. */
+#page-sp-posters .flyer-doc-item .doc-btn-thumb { width: 140px; aspect-ratio: 6879 / 3484; background: #fff url('Parappa%20Site/Promo/ptr2flyer/open.png') center / 100% 100% no-repeat; }
+/* PaRappa 2 flyer: the opened spread spans both columns (double width), centred under the two covers. */
+#page-sp-posters .ujl-gallery-item.flyer-doc-item { grid-column: 1 / -1; text-align: center; }
+#page-sp-posters .ujl-gallery-item.flyer-doc-item > img { display: block; margin: 0 auto; }
+
+/* Crash collaboration page: the mascot-costume cut-outs flank the intro text — Crash on the left, PaRappa on the right */
+#page-sp-crashad .crash-top { display: flex; align-items: center; gap: 14px; padding: 0 12px; }
+#page-sp-crashad .crash-top .ujl-intro { flex: 1 1 0; min-width: 0; }
+#page-sp-crashad .crash-top .crash-mascot { flex: 0 0 auto; height: 280px; width: auto; }
+@media (max-width: 800px) {
+  #page-sp-crashad .crash-top { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; }
+  #page-sp-crashad .crash-top .ujl-intro { flex: 1 1 100%; order: 3; }
+  #page-sp-crashad .crash-top .crash-mascot { height: 200px; margin-top: 12px; }
 }

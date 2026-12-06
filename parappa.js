@@ -47,7 +47,7 @@ var PARAPPA_PAGE_IDS = [
   'merch-ptr2', 'merch-mcdonalds', 'merch-dunkin', 'merch-lipton', 'merch-catalogs',
   'gal-magazines', 'gal-stratguides', 'gal-shelves', 'gal-earlydesigns',
   'gal-officialart-ptr', 'gal-officialart-ujl', 'gal-events2',
-  'ev-tgs1996', 'ev-psexpo96', 'ev-bellfare', 'ev-tgs1999', 'ev-roxy1999',
+  'ev-tgs1996', 'ev-psexpo96', 'ev-bellfare', 'ev-newyearparty1998', 'ev-tgs1999', 'ev-roxy1999',
   'ev-amshow1999', 'ev-seasidefuji2001', 'ev-fukuoka2001', 'ev-rodneyparco', 'ev-hohoho2000',
   'sp-presskits', 'sp-promos', 'sp-posters', 'sp-prototypes', 'sp-websites', 'sp-crashad',
   'sp-physical', 'sp-mascots',
@@ -122,14 +122,21 @@ var PARAPPA_EVENT_PAGES = [
   { id: 'ev-tgs1996',     en: 'Tokyo Game Show 1996',            ja: '東京ゲームショウ1996' },
   { id: 'ev-psexpo96',    en: "PlayStation Expo '96",            ja: "プレイステーション・エキスポ'96" },
   { id: 'ev-bellfare',    en: 'Roppongi Bellfare Exhibition',    ja: '六本木ベルファーレ エキシビジョン' },
+  { id: 'ev-newyearparty1998', en: 'PaRappa New Year Party 1998', ja: 'パラッパラッパー NEW YEAR PARTY 1998' },
+  { id: 'ev-tgs1999',     en: 'Tokyo Game Show 1999 Spring',     ja: '東京ゲームショウ1999 春' },
   { id: 'ev-roxy1999',    en: 'Live At The Roxy',                ja: 'ライブ・アット・ザ・ロキシー' },
   { id: 'ev-amshow1999',  en: 'JAMMA AM Show 1999',              ja: 'JAMMA AMショー1999' },
-  { id: 'ev-tgs1999',     en: 'Tokyo Game Show 1999',            ja: '東京ゲームショウ1999' },
   { id: 'ev-rodneyparco', en: 'Rodney Character Club PARCO 2000', ja: 'ロドニー・キャラクター・クラブ PARCO 2000' },
   { id: 'ev-hohoho2000', en: "Rodney's HoHoHo! at Tokyo Dome City", ja: "東京ドームシティ★クリスマス Rodney's HoHoHo!" },
   { id: 'ev-seasidefuji2001', en: 'PaRappa Seaside GO! in Fuji TV', ja: 'パラッパラッパー・シーサイドGO！ in フジテレビ' },
   { id: 'ev-fukuoka2001', en: 'PaRappa the Rapper in Fukuoka',   ja: 'パラッパラッパー in FUKUOKA' }
 ];
+
+// Shorter names for the Previous / Next buttons, keyed by page href, for pages
+// whose menu name is long enough to wrap and stretch the button.
+var PAGER_SHORT_NAMES = {
+  'merch-ptr-carddass.html': { en: 'Sealdass Sticker Cards', ja: 'シールダス カード' }
+};
 
 (function addPagePager() {
   try {
@@ -155,6 +162,13 @@ var PARAPPA_EVENT_PAGES = [
         if (label) {
           en = textOf(label, 'en') + ' — ' + en;
           ja = textOf(label, 'ja') + ' — ' + ja;
+        }
+        // a long page name wraps and stretches its pager button, so the
+        // button uses a shorter one
+        var shortName = PAGER_SHORT_NAMES[a.getAttribute('href')];
+        if (shortName) {
+          en = (label ? textOf(label, 'en') + ' — ' : '') + shortName.en;
+          ja = (label ? textOf(label, 'ja') + ' — ' : '') + shortName.ja;
         }
         list.push({ href: a.getAttribute('href'), en: en, ja: ja });
       });
