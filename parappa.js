@@ -46,7 +46,7 @@ var PARAPPA_PAGE_IDS = [
   'merch-ujl-milkcantour', 'merch-ujl-fernandes', 'merch-ujl-stationery', 'merch-ujl-misc',
   'merch-ptr2', 'merch-mcdonalds', 'merch-dunkin', 'merch-lipton', 'merch-catalogs',
   'gal-magazines', 'gal-stratguides', 'gal-shelves', 'gal-earlydesigns',
-  'gal-officialart-ptr', 'gal-officialart-ujl', 'gal-events2',
+  'gal-officialart', 'gal-events2',
   'ev-tgs1996', 'ev-psexpo96', 'ev-bellfare', 'ev-newyearparty1998', 'ev-tgs1999', 'ev-roxy1999',
   'ev-amshow1999', 'ev-seasidefuji2001', 'ev-fukuoka2001', 'ev-rodneyparco', 'ev-hohoho2000',
   'sp-presskits', 'sp-promos', 'sp-posters', 'sp-prototypes', 'sp-websites', 'sp-crashad',

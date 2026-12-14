@@ -941,10 +941,27 @@ body.theme-lammy .corner-subtitle .corner-gap {
      collapse out through its edge) leaves room for the curve's dip, which is a
      transform and takes no layout space, above the pill's border. */
   padding: 0 0 4px;
-  margin: -12px auto 0;    /* pulled up close to the title (the tagline's ends
-                              reach under the title's low ends; -12px keeps
-                              them clear) */
+  margin: -2px auto 0;     /* sits just under the title, leaving a gap in
+                              the middle for the frog (.logo-frog) */
   line-height: 1.2;
+}
+
+/* The little frog sits in the gap between the arched title and the curved
+   tagline. It is absolutely placed so it takes no layout space. */
+.site-header .logo .logo-frog {
+  position: absolute;
+  left: 50%;
+  top: 61px;
+  width: 34px;
+  height: 23px;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.theme-lammy .logo-frog {
+  display: none;
 }
 
 body.theme-lammy .tagline {
@@ -3425,6 +3442,21 @@ body:not(.theme-lammy) #page-welcome > .section-title {
   vertical-align: middle;
 }
 
+/* Small name-logo shown beside a character's name */
+.char-logo {
+  max-height: 72px;
+  max-width: 150px;
+  height: auto;
+  width: auto;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+/* Sunny Funny's logo is nearly square, so it gets a taller cap */
+.char-logo[src$="/funny.png"] {
+  max-height: 112px;
+}
+
 /* ── Goods ── */
 .goods-category {
   background: var(--bg-goods-cat);
@@ -4742,6 +4774,40 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
 
 .ujl-gallery-item.small img {
   max-width: 45%;
+}
+
+/* MilkCan press kit tin: cap the tall phone photos so they sit level with
+   the smaller pamphlet scans instead of towering over them. */
+.ujl-gallery-grid.milkcan-tin-grid .ujl-gallery-item img {
+  max-height: 320px;
+  width: auto;
+}
+
+/* Full-width item (the opened round pamphlet) with its caption split into
+   two columns, one per circle of the pamphlet. Items after it shift by one
+   cell, so the odd/even divider rule is flipped for them. */
+.ujl-gallery-grid.milkcan-tin-grid .ujl-gallery-item.wide {
+  grid-column: 1 / -1;
+}
+.ujl-gallery-grid.milkcan-tin-grid .ujl-gallery-item.wide ~ .ujl-gallery-item:nth-child(odd) {
+  border-left: 1px solid #eee;
+}
+.ujl-gallery-grid.milkcan-tin-grid .ujl-gallery-item.wide ~ .ujl-gallery-item:nth-child(even) {
+  border-left: none;
+}
+.pamphlet-split-head {
+  margin-bottom: 8px;
+}
+.pamphlet-split-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+@media (max-width: 700px) {
+  .pamphlet-split-cols {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
 }
 
 /* Lipton FIGURES section — dancing figures shown small, with tighter cells */
