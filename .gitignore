@@ -10,3 +10,6 @@
 
 # Python bytecode cache
 __pycache__/
+
+# Exception: small clip the Vib-Ribbon page plays (about 1 MB)
+!vib/score.mp4
