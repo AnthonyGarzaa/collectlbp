@@ -150,6 +150,8 @@ def main():
     pages = []
     imgs, vids = set(), set()
     for path in sorted(ROOT.glob("*.html")):
+        if path.name == "404.html":
+            continue  # the error page is not something to search for
         data = parse_page(path)
         if not data:
             continue  # not a PaRappa-section page (e.g. the Vib-Ribbon pages)
