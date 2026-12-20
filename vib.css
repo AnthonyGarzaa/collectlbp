@@ -2,7 +2,11 @@
    The site is designed to be viewed at 80% browser zoom, so render it that way
    by default on desktop. Visitors can still zoom in or out with the browser as
    usual; the zoom-invariant corner elements keep working because CSS zoom does
-   not change devicePixelRatio. Phone-width layouts stay at their natural size. */
+   not change devicePixelRatio.
+   Phones and tablets get this same desktop layout zoomed out to fit, exactly
+   like the PaRappa section: the pages' viewport tag is a fixed 1612px wide
+   (the PaRappa pages' width), so the content box is the same 1300px and the
+   max-width rules further down only apply to a narrow desktop window. */
 @media (min-width: 801px) {
   html {
     zoom: 0.8;
@@ -1158,4 +1162,12 @@ main > .vib-section:last-child {
 
 @media (prefers-reduced-motion: reduce) {
   .vib-to-top { transition: opacity 0.01s linear; }
+}
+
+/* Phones and tablets (touch screens): the page is the desktop layout zoomed
+   out to fit, so the two fixed buttons are drawn at twice their desktop size
+   to stay tappable, like the corner icons in the PaRappa section. */
+@media (hover: none) and (pointer: coarse) {
+  .dog-link,
+  .vib-to-top { zoom: 2; }
 }

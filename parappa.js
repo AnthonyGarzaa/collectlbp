@@ -44,7 +44,7 @@ var PARAPPA_PAGE_IDS = [
   'merch-ptr-plush', 'merch-ptr-figures', 'merch-ptr-keychains', 'merch-ptr-shirts', 'merch-ptr-carddass', 'merch-ptr-misc', 'merch-ptr-pjberri',
   'merch-ujl-plush', 'merch-ujl-figures', 'merch-ujl-keychains', 'merch-ujl-shirts',
   'merch-ujl-milkcantour', 'merch-ujl-fernandes', 'merch-ujl-stationery', 'merch-ujl-misc',
-  'merch-ptr2', 'merch-mcdonalds', 'merch-dunkin', 'merch-lipton', 'merch-catalogs',
+  'merch-mcdonalds', 'merch-dunkin', 'merch-lipton', 'merch-catalogs',
   'gal-magazines', 'gal-stratguides', 'gal-shelves', 'gal-earlydesigns',
   'gal-officialart', 'gal-events2',
   'ev-tgs1996', 'ev-psexpo96', 'ev-bellfare', 'ev-newyearparty1998', 'ev-tgs1999', 'ev-roxy1999',
@@ -52,7 +52,7 @@ var PARAPPA_PAGE_IDS = [
   'sp-presskits', 'sp-promos', 'sp-posters', 'sp-prototypes', 'sp-websites', 'sp-crashad',
   'sp-physical', 'sp-mascots',
   'lammynow', 'ujlnow-cabinet', 'ujlnow-prize', 'ujlnow-discovery',
-  'milkcan', 'videos', 'collections', 'caferodney', 'goods', 'kit'
+  'milkcan', 'videos', 'collections', 'caferodney'
 ];
 
 function pageUrl(id) {
@@ -76,9 +76,8 @@ function showPage(id, btn) {
 }
 
 // The "Random Page!" button on the welcome page. Picks from the content pages:
-// not the HOME menu pages, and not goods / kit / merch-ptr2, which nothing on
-// the site links to any more.
-var PARAPPA_RANDOM_EXCLUDED = ['welcome', 'search', 'donate', 'contact', 'credits', 'goods', 'kit', 'merch-ptr2'];
+// not the HOME menu pages.
+var PARAPPA_RANDOM_EXCLUDED = ['welcome', 'search', 'donate', 'contact', 'credits'];
 
 function goToRandomPage() {
   var pool = PARAPPA_PAGE_IDS.filter(function(id) { return PARAPPA_RANDOM_EXCLUDED.indexOf(id) === -1; });
@@ -1096,4 +1095,138 @@ if (document.fonts) document.fonts.ready.then(window.fitTextSvgs);
     });
   });
   select(tabs[0]);
+})();
+
+// ── Menu buttons with a dropdown ──
+// A top-level menu button that has a dropdown is not a link: clicking it never
+// leaves the page (its onclick="showPage(...)" is stopped here), it only
+// shows the dropdown. With a mouse the dropdown already opens on hover, so a
+// click does nothing more. A touch screen has no hover, so there a tap opens
+// the dropdown, a second tap closes it, and a tap elsewhere closes it too.
+// The "RodneyFun ▸" style rows inside a dropdown expand and collapse the
+// same way. Buttons without a dropdown (HOME, VIDEOS, …) still navigate.
+(function menuButtons() {
+  var touch = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+  if (touch) document.documentElement.classList.add('touch-menus');
+  document.addEventListener('click', function (e) {
+    var label = touch && e.target.closest('.submenu-label');
+    if (label) {
+      label.parentNode.classList.toggle('open');
+      e.preventDefault();
+      return;
+    }
+    var btn = e.target.closest('.nav-item > button');
+    var item = btn ? btn.parentNode : null;
+    if (!btn && e.target.closest('.dropdown')) return;
+    document.querySelectorAll('.nav-item.open').forEach(function (n) {
+      if (n !== item) n.classList.remove('open');
+    });
+    if (!item || !item.querySelector('.dropdown')) return;
+    if (touch) item.classList.toggle('open');
+    // Capture phase: stops the button's own onclick from navigating away.
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+})();
+
+// ── Phones: zoom in so the site reaches the bottom of the screen ──
+// Phones show the desktop layout zoomed out to fit the screen's width (the
+// viewport tag is a fixed 1612px). A page shorter than the screen would leave
+// bare background under the site, so on touch screens the whole page is zoomed
+// in, as far as it takes for the bottom of the site to sit on the bottom of
+// the screen. The layout itself never changes: nothing is stretched, the page
+// just gets bigger and, once wider than the screen, pans sideways. Pages
+// already taller than the screen are left at fit-to-width.
+(function fitToScreen() {
+  var mq = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)');
+  if (!mq || !mq.matches) return;
+  var root = document.documentElement;
+  var BASE = 0.8;      // the site's normal page zoom (see parappa.css)
+  var MAX = 4;         // never zoom in more than 4x fit-to-width
+  var k = 1;           // current zoom, as a multiple of fit-to-width
+  var probe = null;
+  var lastNatural = 0, lastScreen = 0;
+  var meta = document.querySelector('meta[name="viewport"]');
+  var deviceW = 0;
+
+  // Phone browsers shrink a page that runs wider than the screen back down to
+  // fit, which would undo the zoom. Pinning the smallest allowed scale to
+  // fit-to-width stops that. It is worked out from the real screen, so it is
+  // redone whenever the screen's width changes (rotating the phone).
+  function pin() {
+    var vv = window.visualViewport;
+    var w = vv ? Math.round(vv.width * vv.scale) : (window.screen && screen.width) || 0;
+    if (!meta || !w) return;
+    if (deviceW && Math.abs(w - deviceW) < 2) return;
+    deviceW = w;
+    var s0 = w / 1612;
+    meta.setAttribute('content', 'width=1612, initial-scale=' + s0 + ', minimum-scale=' + s0);
+  }
+
+  function fit() {
+    if (!document.body) return;
+    if (k === 1) pin();
+    if (!probe) {
+      probe = document.createElement('div');
+      probe.className = 'fit-probe';
+      document.body.appendChild(probe);
+    }
+    // Both boxes are measured the same way, so their ratio holds whatever
+    // units the browser reports under CSS zoom.
+    var screenH = probe.getBoundingClientRect().height;
+    var bodyH = document.body.getBoundingClientRect().height;
+    if (!screenH || !bodyH) return;
+    var natural = bodyH / k;                 // page height at fit-to-width
+    if (Math.abs(natural - lastNatural) < 1 && Math.abs(screenH / k - lastScreen) < 1) return;
+    var want = Math.min(MAX, Math.max(1, (screenH / k) / natural));
+    lastNatural = natural;
+    lastScreen = screenH / k;
+    if (Math.abs(want - k) < 0.005) return;
+    k = want;
+    root.style.zoom = k === 1 ? '' : String(BASE * k);
+    // The site's border hangs a little below its box (the squiggle's waves,
+    // or the foil in Lammy mode). Ease back until that fits on screen too,
+    // so the page has nothing left to scroll.
+    for (var i = 0; i < 3 && k > 1; i++) {
+      var over = root.scrollHeight / root.clientHeight;
+      if (!(over > 1.001)) break;
+      k = Math.max(1, k / over);
+      root.style.zoom = k === 1 ? '' : String(BASE * k);
+    }
+    // Re-measure in the new zoom so the next check compares like with like.
+    lastNatural = document.body.getBoundingClientRect().height / k;
+    lastScreen = probe.getBoundingClientRect().height / k;
+    // Start with the site centred sideways (the logo in the middle).
+    var wrap = document.querySelector('.site-wrap');
+    if (wrap && wrap.scrollIntoView) {
+      try { wrap.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+    }
+  }
+
+  var queued = false;
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; fit(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fit);
+  else fit();
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', queue);
+  window.addEventListener('orientationchange', function () {
+    // Back to plain fit-to-width, then measure the turned screen afresh.
+    k = 1; lastNatural = 0; lastScreen = 0; deviceW = 0;
+    root.style.zoom = '';
+    if (meta) meta.setAttribute('content', 'width=1612');
+    setTimeout(fit, 300);
+  });
+  // Images loading, the language switch and Lammy mode all change the height.
+  if (window.ResizeObserver) {
+    var start = function () {
+      var wrap = document.querySelector('.site-wrap');
+      if (wrap) new ResizeObserver(queue).observe(wrap);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+  }
 })();

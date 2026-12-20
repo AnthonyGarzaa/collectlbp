@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "sitemap.xml"
 
 # Old pages that are still on disk but no longer linked from anywhere.
-UNLINKED = {"goods.html", "kit.html", "merch-ptr2.html"}
+UNLINKED = set()
 
 NOINDEX = re.compile(r'<meta\s+name="robots"\s+content="[^"]*noindex', re.I)
 

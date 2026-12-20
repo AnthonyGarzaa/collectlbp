@@ -4103,6 +4103,30 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   margin: 14px auto 0;
 }
 
+/* PaRappa and the game's title logo, side by side under the PaRappa the
+   Rapper cover and its region buttons (matches the Lammy logo art below). */
+#page-aboutgame .ujl-cabinet-img .aboutgame-ptr-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 340px;
+  max-width: 100%;
+  margin: 14px auto 0;
+}
+
+#page-aboutgame .ujl-cabinet-img .aboutgame-ptr-logo img {
+  margin: 0;
+}
+
+#page-aboutgame .ujl-cabinet-img img.aboutgame-ptr-logo-par {
+  width: 110px;
+}
+
+#page-aboutgame .ujl-cabinet-img img.aboutgame-ptr-logo-title {
+  width: 220px;
+}
+
 #page-milkcan .ujl-cabinet-img > img {
   width: 460px;
 }
@@ -4781,6 +4805,14 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
 .ujl-gallery-grid.milkcan-tin-grid .ujl-gallery-item img {
   max-height: 320px;
   width: auto;
+}
+
+/* The round two-sided pamphlet: fills the width of its (half-row) grid cell,
+   keeping its own proportions. The grid itself stays an even two columns. */
+.ujl-gallery-grid.milkcan-tin-grid .ujl-gallery-item img[src$="MDAtMzY4My5wbmc.jpeg"] {
+  width: 100%;
+  height: auto;
+  max-height: none;
 }
 
 /* Full-width item (the opened round pamphlet) with its caption split into
@@ -5931,6 +5963,14 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   transform-origin: center bottom;
   will-change: transform;
   backface-visibility: hidden;
+}
+
+/* Pages past the four that fan out, in folders of very large scans: they sit
+   fully hidden under the stack, so they are taken out of rendering (and, with
+   loading="lazy", not downloaded) until the lightbox asks for them. Keeps the
+   hover animation from having to composite a dozen huge images. */
+.photo-folder img.folder-extra {
+  display: none;
 }
 
 .photo-folder img:nth-child(1) { transform: rotate(-2deg); z-index: 4; }
@@ -7416,7 +7456,7 @@ body.theme-lammy .pager-next .pager-mascot-label {
 
 /* ── Lammy mode: dropdowns styled like the nav tabs ──
    Each row is a bevelled tab (light top/left edge, dark bottom/right, inner
-   shadow) in the Lammy theme's red (#F03D32) with green (#389939) lettering outlined in yellow (#FCE638), an inner
+   shadow) in the same pink as the menu's outline (#E15195) with green (#389939) lettering outlined in yellow (#FCE638), an inner
    bevelled frame (::after, like the tabs' middle outline) and orange edges on
    hover. */
 body.theme-lammy .dropdown,
@@ -7433,7 +7473,7 @@ body.theme-lammy .sub-dropdown a {
   position: relative;
   margin: 0 0 3px;
   padding: 9px 16px;
-  background: #F03D32;
+  background: #E15195;
   font-size: 18px;
   font-weight: bold;
   font-style: italic;
@@ -7487,7 +7527,7 @@ body.theme-lammy .sub-dropdown a::after {
 body.theme-lammy .dropdown a:hover,
 body.theme-lammy .submenu:hover > .submenu-label,
 body.theme-lammy .sub-dropdown a:hover {
-  background: #F03D32;
+  background: #E15195;
   border-color: #FF8C1A;
 }
 
@@ -7860,4 +7900,89 @@ body.theme-lammy .sub-dropdown a[href="merch-ptr-pjberri.html"]:hover {
   #page-sp-crashad .crash-top { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; }
   #page-sp-crashad .crash-top .ujl-intro { flex: 1 1 100%; order: 3; }
   #page-sp-crashad .crash-top .crash-mascot { height: 200px; margin-top: 12px; }
+}
+
+/* Touch screens: a tapped menu stays open (see touchMenus in parappa.js),
+   without relying on the browser's sticky :hover. Phones show the desktop
+   layout zoomed out to fit (the pages' viewport tag is a fixed 1612px wide),
+   so there is no separate phone layout here. */
+.touch-menus .nav-item.open .dropdown { display: block; }
+.touch-menus .submenu.open > .sub-dropdown { display: block; }
+
+/* ══ Phones and tablets only (touch screens) ══
+   The PaRappa Corner button and the Vib-Ribbon link never sit on top of the
+   site or below it: they stand beside it, 30px outside its left and right
+   borders. Room for them comes from gutters on the body, which is why the
+   pages' viewport tag is 1612px wide:
+     (255 left gutter + 1300 site + 155 right gutter) x the 0.8 page zoom.
+
+   Vertically they are sticky: while the site runs on below the screen they
+   ride 22px above the bottom of the screen, and once the end of the site
+   scrolls into view they stop there, their bottom edge level with the site's
+   bottom border, never lower. Each is a zero-size box placed in the page
+   flow straight after the site, with its contents overflowing up and outward.
+
+   The desktop zoom-compensation transform is switched off so they stay the
+   same scale as the rest of the page. Desktop keeps them pinned over the
+   screen corners. */
+@media (hover: none) and (pointer: coarse) {
+  body {
+    padding-left: 475px;
+    padding-right: 240px;
+    /* Every page starts at the top of the screen. A short page leaves the
+       rest of the screen below it showing the background; nothing is added
+       above the site and the page is never made taller than its content.
+       The column layout keeps the two side icons following the site. */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .corner-wrap,
+  .vibri-link {
+    position: sticky;
+    left: auto;
+    right: auto;
+    bottom: 22px;
+    transform: none;
+    display: flex;
+    align-items: flex-end;
+    width: 0;
+    height: 0;
+  }
+  /* The site keeps its full desktop width whatever the zoom. On a short page
+     the fit-to-screen script in parappa.js zooms the whole page in until the
+     bottom of the site meets the bottom of the screen; the page then runs
+     wider than the screen and pans sideways. Nothing is stretched. */
+  body { width: max-content; min-width: 100%; }
+  .site-wrap { width: 1300px; max-width: none; flex: none; }
+  .fit-probe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;   /* the visible screen; vh units ignore the page zoom */
+    visibility: hidden;
+    pointer-events: none;
+  }
+  /* Lammy mode: the foil wrapper hangs 80px below the frame. */
+  body.theme-lammy { padding-bottom: 80px; }
+  /* Lammy mode: the site's border is its straight chocolate frame. */
+  .corner-wrap {
+    justify-content: flex-end;        /* contents overflow to the left */
+    margin-left: -30px;
+  }
+  .vibri-link {
+    justify-content: flex-start;      /* contents overflow to the right */
+    margin-left: calc(100% + 30px);
+  }
+  /* Both icons are drawn at twice their desktop size on phones; the side
+     gutters above (475px and 240px) are sized to hold them. */
+  .corner-wrap > *,
+  .vibri-link > * { flex: none; zoom: 2; }
+  /* PaRappa mode: the border is the squiggle, whose waves bulge about 30px
+     past the site's box, so the 30px gap is measured from the waves. */
+  body:not(.theme-lammy) .corner-wrap { margin-left: -60px; }
+  body:not(.theme-lammy) .vibri-link { margin-left: calc(100% + 60px); }
 }
