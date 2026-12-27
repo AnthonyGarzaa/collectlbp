@@ -51,8 +51,10 @@ ICON_PAGES = {"index.html", "donate.html", "search.html"}
 
 # Pictures that are part of the page furniture, not its subject: header and
 # menu art, the RodneyFun "goodies" banner, the Lammy pages' decorative renders.
+# Previews/ holds the small WebP stand-ins made by build_previews.py; share
+# pictures use the originals (JPEG and PNG are understood by every app).
 SKIP = re.compile(
-    r"(^|/)(goodies|par|title)\.png$|/nav/|(^|/)LammyStuff/[^/]+$|(^|/)LammyStuff/Renders/", re.I)
+    r"(^|/)(goodies|par|title)\.png$|/nav/|(^|/)LammyStuff/[^/]+$|(^|/)LammyStuff/Renders/|^Previews/", re.I)
 
 FORMATS = (".jpg", ".jpeg", ".png", ".gif", ".webp")
 MAX_BYTES = 5 * 1024 * 1024      # X refuses pictures over 5 MB

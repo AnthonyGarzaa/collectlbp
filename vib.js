@@ -255,7 +255,8 @@ window.vibLayout = (function () {
     var n = currentList.length;
     currentIndex = ((index % n) + n) % n;
     var img = currentList[currentIndex];
-    lightboxImg.src = img.currentSrc || img.src;
+    // Pages may show a small preview; data-full names the full-size original.
+    lightboxImg.src = img.getAttribute('data-full') || img.currentSrc || img.src;
     unzoom();
     lightboxImg.alt = img.alt || '';
     var multi = currentList.length > 1;
