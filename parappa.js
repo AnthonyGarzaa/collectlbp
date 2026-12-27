@@ -760,6 +760,14 @@ function toggleTheme() {
   // long pages get more curls instead of the same few stretched out.
   var HALF_WAVE = 82;
 
+  // Extra room around the frame drawing so the border's outer edge isn't
+  // clipped at the peaks. Must match the -44px (40 + this) in parappa.css.
+  var FRAME_PAD = 4;
+
+  // Thickness of the left run's border at its troughs, in px (the rest of the
+  // border is 8).
+  var SIDE_TROUGH_WIDTH = 6;
+
   // Cubic segments for one wave run along `axis` ('x' or 'y'), starting at
   // `start` on the base line and travelling `len` (may be negative), swinging
   // between `base` and `peak` on the other axis. The half-period count is kept
@@ -783,10 +791,53 @@ function toggleTheme() {
     return d;
   }
 
+  // Closed outline of a vertical wave run drawn as a band, for filling. The
+  // band is `width` thick (measured across the curve) everywhere except in a
+  // short window around each trough (the dips back to the base line), where it
+  // eases down to `wTrough` and back. The first and last nodes are left at
+  // full width, where the run meets the 8px joint strokes. Same nodes and
+  // curves as wave('y', ...), sampled into short straight pieces.
+  function waveBandY(start, len, base, peak, width, wTrough) {
+    var n = Math.max(2, 2 * Math.floor(Math.abs(len) / (2 * HALF_WAVE)));
+    var step = len / n;
+    var SAMPLES = 16;   // per half-period
+    var WINDOW = 0.3;   // how far from a trough (in curve parameter) the thinning reaches
+    var outer = [], inner = [];
+    for (var i = 0; i < n; i++) {
+      var y0 = start + step * i, y3 = y0 + step, ym = y0 + step / 2;
+      var x0 = i % 2 === 0 ? base : peak, x3 = i % 2 === 0 ? peak : base;
+      var troughAtStart = i % 2 === 0 && i !== 0;
+      var troughAtEnd = i % 2 === 1 && i + 1 !== n;
+      for (var k = (i === 0 ? 0 : 1); k <= SAMPLES; k++) {
+        var t = k / SAMPLES, u = 1 - t;
+        // cubic (x0,y0) (x0,ym) (x3,ym) (x3,y3)
+        var x = x0 * (u * u * u + 3 * u * u * t) + x3 * (3 * u * t * t + t * t * t);
+        var y = y0 * u * u * u + ym * 3 * u * t + y3 * t * t * t;
+        var dx = 6 * u * t * (x3 - x0);
+        var dy = 3 * u * u * (ym - y0) + 3 * t * t * (y3 - ym);
+        var dist = troughAtStart ? t : (troughAtEnd ? u : 1);
+        var w = width;
+        if (dist < WINDOW) w = width - (width - wTrough) * 0.5 * (1 + Math.cos(Math.PI * dist / WINDOW));
+        var l = Math.sqrt(dx * dx + dy * dy) || 1;
+        var nx = -dy / l * w / 2, ny = dx / l * w / 2;
+        if (step < 0) { nx = -nx; ny = -ny; }   // keep `outer` on the low-x side
+        outer.push(r(x - nx) + ' ' + r(y - ny));
+        inner.push(r(x + nx) + ' ' + r(y + ny));
+      }
+    }
+    return 'M ' + outer.join(' L ') + ' L ' + inner.reverse().join(' L ') + ' Z';
+  }
+
   function svgUrl(W, H, body) {
+    // The drawing area reaches FRAME_PAD px past the 40px frame margin on every
+    // side (the pseudo-elements sit at -44px in parappa.css to match). The wave
+    // peaks run to 2px from the margin's edge and the border is 8px thick, so
+    // without the extra room the outer 2px of every peak was sliced off flat.
+    var P = FRAME_PAD;
     var svg =
-      "<svg xmlns='http://www.w3.org/2000/svg' width='" + r(W + 80) + "' height='" + r(H + 80) +
-      "' viewBox='0 0 " + r(W + 80) + ' ' + r(H + 80) + "' preserveAspectRatio='none'>" + body + '</svg>';
+      "<svg xmlns='http://www.w3.org/2000/svg' width='" + r(W + 80 + 2 * P) + "' height='" + r(H + 80 + 2 * P) +
+      "' viewBox='" + (-P) + ' ' + (-P) + ' ' + r(W + 80 + 2 * P) + ' ' + r(H + 80 + 2 * P) +
+      "' preserveAspectRatio='none'>" + body + '</svg>';
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
 
@@ -861,14 +912,18 @@ function toggleTheme() {
     // Visible border: from the bottom-left joint's pointed tip, up the left
     // side, across the top, and out to the top-right joint's pointed tip. Both
     // ends stop 1px short of their tips so the bottom and right sides stay
-    // clear. Butt caps match the old tiles, which clipped their round caps
-    // flat at the tile edge.
+    // clear (no line there, only the fill's edge). Butt caps match the old
+    // tiles, which clipped their round caps flat at the tile edge. The left
+    // run is a filled band instead of part of the stroke, so its troughs can
+    // be thinner than the 8px line; the stroke pieces either side overlap it
+    // by 1px so no seam shows where they meet.
     var trim = 1 / Math.sqrt(212);  // 1px along the joints' (14, 4) tip segments
     var stroke =
       "<path fill='none' stroke='#6B3B66' stroke-width='8' stroke-linejoin='miter' stroke-miterlimit='20' stroke-linecap='butt' d='" +
-      'M ' + r(16 + 4 * trim) + ' ' + r(B + 24 - 14 * trim) + ' L 20 ' + r(B + 10) + ' L 20 ' + r(B) +
-      left + ' L 20 30 L 16 16 L 30 20 L 40 20' + top +
-      ' L ' + r(R + 10) + ' 20 L ' + r(R + 24 - 14 * trim) + ' ' + r(16 + 4 * trim) + "'/>";
+      'M ' + r(16 + 4 * trim) + ' ' + r(B + 24 - 14 * trim) + ' L 20 ' + r(B + 10) + ' L 20 ' + r(B - 1) +
+      ' M 20 41 L 20 30 L 16 16 L 30 20 L 40 20' + top +
+      ' L ' + r(R + 10) + ' 20 L ' + r(R + 24 - 14 * trim) + ' ' + r(16 + 4 * trim) + "'/>" +
+      "<path fill='#6B3B66' d='" + waveBandY(B, -H, 20, 2, 8, SIDE_TROUGH_WIDTH) + "'/>";
 
     wrap.style.setProperty('--frame-fill', svgUrl(W, H, fill));
     wrap.style.setProperty('--frame-stroke', svgUrl(W, H, stroke));

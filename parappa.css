@@ -320,6 +320,13 @@ body.theme-lammy .submenu-label, body.theme-lammy .submenu-label * {
   position: relative;
 }
 
+/* PaRappa mode: 4px more room above the site box than the 40px frame margin,
+   so the top wave's peaks (whose 8px border reaches 2px past that margin)
+   aren't sliced off flat by the top of the page. */
+body:not(.theme-lammy) {
+  padding-top: 44px;
+}
+
 /* PaRappa mode: no outline around the full wrap; only squiggle waves on the
    far-left edge using aborder.png as reference art. */
 body:not(.theme-lammy) .site-wrap {
@@ -379,10 +386,12 @@ body:not(.theme-lammy) .site-wrap::after {
    top. The header and nav drop their own pink so no translucent edges meet. */
 body:not(.theme-lammy) .site-wrap.frame-svg::before,
 body:not(.theme-lammy) .site-wrap.frame-svg::after {
-  top: -40px;
-  bottom: -40px;
-  left: -40px;
-  right: -40px;
+  /* 40px frame margin + 4px (FRAME_PAD in parappa.js) so the border's outer
+     edge isn't clipped flat at the wave peaks. */
+  top: -44px;
+  bottom: -44px;
+  left: -44px;
+  right: -44px;
   width: auto;
 }
 
@@ -3995,6 +4004,38 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   border-color: var(--border-nav-hover);
 }
 
+/* Welcome page: PaRappa pose animation under the "Random Page!" button.
+   The frames are stacked, feet on the same baseline, and shown one at a time. */
+.pose-anim {
+  position: relative;
+  /* time each pose stays on screen */
+  --pose-step: calc(1s / 2);
+  width: 240px;
+  height: 232px;
+  margin: 0 auto 28px;
+}
+
+.pose-anim img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: pose-cycle calc(var(--pose-step) * 5) steps(1, end) infinite;
+}
+
+.pose-anim img:nth-child(2) { animation-delay: var(--pose-step); }
+.pose-anim img:nth-child(3) { animation-delay: calc(var(--pose-step) * 2); }
+.pose-anim img:nth-child(4) { animation-delay: calc(var(--pose-step) * 3); }
+.pose-anim img:nth-child(5) { animation-delay: calc(var(--pose-step) * 4); }
+
+@keyframes pose-cycle {
+  0% { opacity: 1; }
+  20%, 100% { opacity: 0; }
+}
+
 .donate-methods {
   display: flex;
   flex-wrap: wrap;
@@ -4726,6 +4767,84 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
+}
+
+/* Catalogue cut-outs (Parappa Site/Goods/items): small 281px square scans,
+   four per row at their natural size with a compact caption. */
+.ujl-gallery-grid.cutout-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ujl-gallery-grid.cutout-grid .ujl-gallery-item {
+  padding: 10px;
+  border-left: 1px solid #eee;
+}
+
+.ujl-gallery-grid.cutout-grid .ujl-gallery-item:nth-child(4n+1) {
+  border-left: none;
+}
+
+.ujl-gallery-grid.cutout-grid .ujl-caption {
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+@media (max-width: 800px) {
+  .ujl-gallery-grid.cutout-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ujl-gallery-grid.cutout-grid .ujl-gallery-item:nth-child(4n+1) {
+    border-left: 1px solid #eee;
+  }
+  .ujl-gallery-grid.cutout-grid .ujl-gallery-item:nth-child(odd) {
+    border-left: none;
+  }
+}
+
+/* Source note shown directly under a scanned image, above its caption
+   (e.g. "PTR Strategy Guide Scan"): lighter grey and a little smaller than
+   the caption it sits above. */
+.scan-source {
+  margin-top: 4px;
+  font-size: 16px;
+  color: #999;
+}
+
+.scan-source + .ujl-caption {
+  margin-top: 4px;
+}
+
+.ujl-gallery-grid.cutout-grid .scan-source {
+  font-size: 14px;
+}
+
+#page-sp-presskits .ujl-gallery-grid.presskit-condense .scan-source {
+  font-size: 11px;
+}
+
+/* Promotional Items page: PaRappa hat sections. The guide's Japanese
+   description (a cut-out of the printed text) sits to the left of the hat. */
+.beanie-pair {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+}
+
+.ujl-gallery-item .beanie-pair img {
+  max-width: 46%;
+  height: auto;
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .beanie-pair {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ujl-gallery-item .beanie-pair img {
+    max-width: 100%;
+  }
 }
 
 /* Single full-width, centred item placed above another grid (e.g. the jumbo
