@@ -237,7 +237,9 @@ window.vibLayout = (function () {
   var currentIndex = -1;
 
   function collectImages(img) {
-    var section = img.closest('main') || document.body;
+    // The Vib-Rihon book pages through on its own; everywhere else skips it.
+    var book = img.closest('.vib-book');
+    var section = book || img.closest('main') || document.body;
     var nodes = section.querySelectorAll('img');
     var list = [];
     for (var i = 0; i < nodes.length; i++) {
@@ -245,6 +247,7 @@ window.vibLayout = (function () {
       if (n.closest('.lightbox')) continue;
       if (n.closest('a')) continue;
       if (n.closest('.yt-facade')) continue;
+      if (!book && n.closest('.vib-book')) continue;
       list.push(n);
     }
     return list;
@@ -640,6 +643,22 @@ window.vibLayout = (function () {
     header.querySelectorAll('.vib-head-vibri').forEach(function (img) { img.addEventListener('load', window.vibLayout.run); });
   }
 
+  // Menu plates with a dropdown. A mouse opens it by hovering (vib.css). On a
+  // touch screen the first tap opens it, a second tap follows the plate's own
+  // link, and a tap anywhere else closes it.
+  var tapType = '';
+  document.addEventListener('pointerdown', function (e) { tapType = e.pointerType; }, true);
+  document.addEventListener('click', function (e) {
+    var plate = e.target.closest && e.target.closest('.vib-nav-item > a');
+    var item = plate && plate.parentNode;
+    if (item && tapType === 'touch' && !item.classList.contains('open')) {
+      e.preventDefault();
+      item.classList.add('open');
+      return;
+    }
+    document.querySelectorAll('.vib-nav-item.open').forEach(function (i) { i.classList.remove('open'); });
+  });
+
   // Perched renders: a few poses stand on top of the nav plates, feet on the
   // plate's outline. [file, plate index, fraction across the plate, rot°,
   // optional box px override (0 = the shared --head-render box), optional dx px nudge,
@@ -649,9 +668,9 @@ window.vibLayout = (function () {
     var perches = [['vibri_21.png', 0, 0.5,   5, 128, -80, 30],
                    ['vibri_23.png', 1, 0.18, -4, 0, -80],
                    ['vibri_06.png', 1, 0.74, -7, 0, -80],
-                   ['vibri_25.png', 4, 0.02, -3, 146, 52, -5],
-                   ['vibri_30.png', 4, 0.47, -4, 112, 79],
-                   ['vibri_08.png', 4, 0.86, -5, 128, 70, 60]];
+                   ['vibri_25.png', 5, 0.02, -3, 146, 52, -5],
+                   ['vibri_30.png', 5, 0.47, -4, 112, 79],
+                   ['vibri_08.png', 5, 0.86, -5, 128, 70, 60]];
     var perchImgs = perches.map(function (p) {
       var img = document.createElement('img');
       img.src = R + p[0];
@@ -663,7 +682,7 @@ window.vibLayout = (function () {
       return img;
     });
     var placePerches = function () {
-      var plates = nav.querySelectorAll('a');
+      var plates = nav.querySelectorAll('.vib-nav > a, .vib-nav > .vib-nav-item');   // not the dropdown's own plates
       perches.forEach(function (p, i) {
         var plate = plates[p[1]];
         if (!plate) return;

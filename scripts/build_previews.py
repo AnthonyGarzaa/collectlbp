@@ -17,6 +17,7 @@ The script is safe to re-run: it reuses previews that are still up to date,
 skips pictures that would not get meaningfully smaller, and removes previews
 that no page uses any more (inside Previews/ only).
 """
+import functools
 import html
 import json
 import os
@@ -188,6 +189,12 @@ def content_range(text):
     return 0, 0
 
 
+@functools.lru_cache(maxsize=None)
+def folder_names(folder):
+    """What is in a folder (read once per run: pages share the same few)."""
+    return os.listdir(folder)
+
+
 def real_path(path):
     """The path as spelled on disk (exact case), or None if it is missing."""
     parts = path.replace("\\", "/").split("/")
@@ -195,7 +202,7 @@ def real_path(path):
     out = []
     for part in parts:
         try:
-            names = os.listdir(cur)
+            names = folder_names(cur)
         except OSError:
             return None
         if part in names:
@@ -298,6 +305,8 @@ def main():
     pages = sorted(p for p in os.listdir(".") if p.endswith(".html"))
 
     found = []          # (page, img dict, original path, tier)
+    missing = []        # (page, address) of pictures that are not on disk
+    orphans = set()     # previews a page still shows although the original is gone
     texts = {}
     page_ids = {}
     rules = src_rules()
@@ -317,6 +326,11 @@ def main():
                 continue
             orig = original_of(img)
             if not orig:
+                if is_local(img["attrs"].get("src")):
+                    missing.append((page, from_url(img["attrs"].get("data-full") or img["attrs"]["src"])))
+                    shown = from_url(img["attrs"]["src"])
+                    if shown.startswith(PREVIEW_DIR + "/"):
+                        orphans.add(shown)
                 continue
             tier = "folder" if "photo-folder" in img["ancestor_classes"] else "page"
             found.append((page, img, orig, tier))
@@ -358,11 +372,6 @@ def main():
         if (orig, tier) in pinned:
             decided[(orig, tier)] = None
             continue
-        size = inspect(orig)
-        if not size:
-            decided[(orig, tier)] = None
-            unreadable += 1
-            continue
         stamp = [int(os.path.getmtime(orig)), size_bytes]
         key = tier + "|" + orig
         if no_gain.get(key) == stamp:
@@ -372,6 +381,12 @@ def main():
             continue
         dest = dest_of(orig, tier)
         fresh = os.path.exists(dest) and os.path.getmtime(dest) >= os.path.getmtime(orig)
+        # Opening a big picture is slow, so only look inside new or changed ones.
+        size = None if fresh else inspect(orig)
+        if not fresh and not size:
+            decided[(orig, tier)] = None
+            unreadable += 1
+            continue
         if listing and not fresh:
             decided[(orig, tier)] = dest
             made += 1
@@ -431,6 +446,8 @@ def main():
     # Remove previews nothing uses any more (only ever inside Previews/).
     keep = {os.path.normcase(os.path.normpath(d)) for d in decided.values() if d}
     keep.add(os.path.normcase(os.path.normpath(NO_GAIN_FILE)))
+    # If an original has gone missing, its preview may be the last copy.
+    keep |= {os.path.normcase(os.path.normpath(p)) for p in orphans}
     removed = 0
     if not listing and (no_gain_now or os.path.exists(NO_GAIN_FILE)):
         os.makedirs(PREVIEW_DIR, exist_ok=True)
@@ -459,6 +476,10 @@ def main():
         print(f"  unused previews removed: {removed}")
     print(f"image tags showing a preview: {tags_preview}, showing the original: {tags_original}")
     print(f"pages {'that would change' if listing else 'updated'}: {changed_pages}")
+    if missing:
+        print(f"WARNING: {len(missing)} picture(s) on pages are missing from disk:")
+        for page, address in missing:
+            print(f"    {page}: {address}")
 
 
 if __name__ == "__main__":

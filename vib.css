@@ -533,7 +533,7 @@ body.lang-jp .block-ja { display: block; }
   z-index: 1;
   display: block;
   margin: var(--line);
-  padding: 32px 24px;
+  padding: 32px 15px;
   background: #000;
   clip-path: var(--decagon);
   text-decoration: none;
@@ -548,6 +548,76 @@ body.lang-jp .block-ja { display: block; }
 .vib-nav a:hover > span,
 .vib-nav a.active > span {
   background: #fff;
+}
+
+/* A menu plate with a dropdown (Merchandise > Soundtracks). The dropdown is
+   another plate hanging from it on a short piece of the same white line, over
+   the ticker and the page. The gap above it is padding, so the pointer can
+   cross it without the dropdown closing. */
+.vib-nav-item {
+  position: relative;
+  display: flex;
+}
+
+.vib-nav-item > a > span::after {      /* the small arrow */
+  content: "";
+  display: inline-block;
+  margin-left: 9px;
+  vertical-align: middle;
+  border: 6px solid transparent;
+  border-top: 7px solid currentColor;
+  border-bottom: 0;
+}
+
+.vib-nav-drop {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 20;
+  padding-top: 14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s, visibility 0.15s;
+}
+
+.vib-nav-drop::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 16px;
+  background: #fff;
+}
+
+/* Mouse: hover. Keyboard: tabbing onto the plate. Touch: vib.js adds .open. */
+.vib-nav-item.open > .vib-nav-drop,
+.vib-nav-item:has(a:focus-visible) > .vib-nav-drop {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .vib-nav-item:hover > .vib-nav-drop {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* Stacked menu in a narrow window: the dropdown is simply the next plate. */
+@media (max-width: 800px) {
+  .vib-nav-item { flex-direction: column; align-items: center; gap: 12px; }
+  .vib-nav-item > a > span::after,
+  .vib-nav-drop::before { display: none; }
+  .vib-nav-drop {
+    position: static;
+    padding-top: 0;
+    transform: none;
+    visibility: visible;
+    opacity: 1;
+  }
 }
 
 /* Newscast-style scrolling ticker at the bottom of the masthead */
@@ -612,6 +682,11 @@ main > .vib-section:last-child {
   border: 4px double transparent;   /* outline hidden; keeps the same spacing */
   padding: 40px;
   margin-bottom: 60px;
+}
+
+/* The page title sits close under the scrolling ticker. */
+main > .vib-section:first-child {
+  padding-top: 14px;
 }
 
 .vib-section h2 {
@@ -853,6 +928,104 @@ main > .vib-section:last-child {
   display: block;
 }
 
+/* Small originals (old web photos, stills): keep them near their own size
+   instead of stretching them across the row. */
+.vib-gallery.compact {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 300px));
+  justify-content: center;
+}
+
+.vib-gallery.compact.small {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 230px));
+}
+
+.vib-gallery.medium {
+  grid-template-columns: minmax(0, 720px);
+  justify-content: center;
+}
+
+/* A paragraph that follows a gallery or a row of videos. */
+.vib-section .vib-gallery + p,
+.vib-section .vib-videos + p {
+  margin-top: 28px;
+}
+
+/* The line of source links closing a section. */
+.vib-section p.vib-source {
+  margin: 28px 0 0;
+  font-size: 18px;
+  text-align: center;
+  opacity: 0.85;
+}
+
+/* The whole Vib-Rihon book, folded away until asked for. */
+.vib-book {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.vib-book summary {
+  display: inline-block;
+  list-style: none;
+  padding: 8px 18px;
+  border: 4px double #fff;
+  font-size: 22px;
+  letter-spacing: 1.5px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.vib-book summary::-webkit-details-marker {
+  display: none;
+}
+
+.vib-book summary:hover,
+.vib-book[open] summary {
+  background: #fff;
+  color: #000;
+}
+
+/* Soundtracks: the release details under each title. */
+.vib-section p.vib-spec {
+  margin: -8px 0 24px;
+  font-size: 20px;
+  text-align: center;
+  opacity: 0.85;
+}
+
+/* Soundtracks: a folded track list, in columns once opened. */
+.vib-tracks {
+  columns: 3 280px;
+  column-gap: 40px;
+  margin: 24px 0 0;
+  padding-left: 44px;
+  font-size: 20px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.vib-tracks li {
+  break-inside: avoid;
+}
+
+/* Soundtracks: the song names side by side. */
+.vib-table {
+  margin: 0 auto;
+  border: 4px double #fff;
+  border-collapse: collapse;
+  font-size: 22px;
+}
+
+.vib-table th,
+.vib-table td {
+  padding: 8px 26px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  text-align: left;
+}
+
+.vib-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 /* Wide banners / logo ribbons span the whole gallery row. */
 .vib-gallery figure.wide {
   grid-column: 1 / -1;
@@ -866,6 +1039,11 @@ main > .vib-section:last-child {
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 20px;
   margin-top: 28px;
+}
+
+.vib-videos.single {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
 }
 
 .vib-videos figure {

@@ -4644,12 +4644,8 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   }
 }
 
-/* PaRappa Figures page — tighter sections: three across, capped image
-   height, smaller captions and slimmer section headers. */
-#page-merch-ptr-figures .ujl-gallery-title {
-  padding: 6px 24px;
-}
-
+/* PaRappa Figures page — three across with a capped image height. Section
+   titles and captions use the site's standard sizes. */
 #page-merch-ptr-figures .ujl-gallery-grid {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -4667,12 +4663,6 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   max-width: 100%;
   max-height: 300px;
   width: auto;
-}
-
-#page-merch-ptr-figures .ujl-caption {
-  margin-top: 6px;
-  font-size: 15px;
-  line-height: 1.4;
 }
 
 @media (max-width: 600px) {
@@ -4723,11 +4713,6 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
   width: 100%;
   height: auto;
   object-fit: contain;
-}
-
-#page-sp-presskits .ujl-gallery-grid.presskit-condense .ujl-caption {
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 /* Got To Move wallpapers (UJL official art page): tight 6-across thumbnail
@@ -4816,10 +4801,6 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
 
 .ujl-gallery-grid.cutout-grid .scan-source {
   font-size: 14px;
-}
-
-#page-sp-presskits .ujl-gallery-grid.presskit-condense .scan-source {
-  font-size: 11px;
 }
 
 /* Promotional Items page: PaRappa hat sections. The guide's Japanese
@@ -6210,7 +6191,8 @@ body:not(.theme-lammy) .site-wrap.frame-svg .section-title.cafe-title::after {
 }
 
 #page-merch-ptr-figures .ujl-gallery-item img {
-  max-width: 50%;
+  max-width: 60%;
+  max-height: 360px;
 }
 
 #page-merch-ptr-shirts .ujl-gallery-item img {
